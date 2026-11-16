@@ -2,7 +2,7 @@
 
 # name: discourse-qq-login
 # about: 允许用户使用 QQ（QQ 互联）OAuth 2.0 扫码登录到您的 Discourse 论坛。
-# version: 0.1.0
+# version: 0.2.0
 # authors: 徐晓伟<xuxiaowei@xuxiaowei.com.cn>
 # url: https://cnb.cool/xuxiaowei.com.cn/discourse-qq-login
 

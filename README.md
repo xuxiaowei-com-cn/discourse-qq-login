@@ -4,7 +4,7 @@
 
 - 登录入口：`/auth/qq`
 - 回调地址：`https://你的论坛域名/auth/qq/callback`
-- 身份标识：`openid`（QQ 互联在同一应用内唯一）
+- 身份标识：优先 `unionid`（需申请 unionID 接口调用权限），没有时回退 `openid`
 - 用户资料：昵称、头像；QQ 互联不返回邮箱
 
 ## 安装
@@ -76,11 +76,12 @@ https://你的论坛域名/auth/qq/callback
   → 回调 /auth/qq/callback?code=...
   → GET https://graph.qq.com/oauth2.0/token?fmt=json
       grant_type=authorization_code&client_id=...&client_secret=...&code=...&redirect_uri=...
-  → GET https://graph.qq.com/oauth2.0/me?fmt=json
+  → GET https://graph.qq.com/oauth2.0/me?fmt=json&unionid=1
       access_token=...
+      → {openid, unionid?}
   → GET https://graph.qq.com/user/get_user_info?fmt=json
       access_token=...&oauth_consumer_key=<APP ID>&openid=...
-  → 用 openid 建立/关联 Discourse 账号
+  → uid = unionid（有就优先），回退 openid
 ```
 
 与标准 OAuth 2.0 的差异，插件里都已处理：
@@ -89,9 +90,20 @@ https://你的论坛域名/auth/qq/callback
 - `/oauth2.0/me` 默认返回 `callback( {...} );` 形式的 JSONP，插件会自动剥壳；
 - 用户信息必须额外传 `oauth_consumer_key`（APP ID）和 `openid`。
 
+## 账号与 UnionID
+
+- 身份标识按 `unionid` → `openid` 的顺序取：
+  - `unionid`：同一 QQ 互联开发者账号下的统一身份，多个应用可共用。需要在 QQ 互联申请
+    「unionID 接口调用权限」，否则 `/oauth2.0/me` 会返回 `100048 companyid not set`。
+  - `openid`：当前应用内的唯一标识。
+- 插件会带 `unionid=1` 请求 `/oauth2.0/me`；如果应用没有该权限，会自动去掉该参数重试，
+  登录不会失败，只是退回用 `openid`。
+- 如果站点已有用 `openid` 登录的账号，之后申请到 unionID 权限并切换后，同一用户会被识别成
+  `unionid` 的新账号，需要自行迁移（合并 `user_associated_accounts`）。
+
 ## 账号与邮箱
 
-- 使用 `openid` 作为唯一标识。QQ 互联不返回邮箱，用户首次登录会进入注册页填写并验证邮箱。
+- QQ 互联不返回邮箱，用户首次登录会进入注册页填写并验证邮箱。
 - 插件不把任何第三方资料当作已验证邮箱（`primary_email_verified?` 返回 `false`）。
 
 ## 常见问题
@@ -110,6 +122,9 @@ access_token 失效，重新登录。
 
 **没有昵称/头像？**
 检查 `qq_login_scope` 是否包含 `get_user_info`，以及应用是否已通过审核。
+
+**没有返回 unionid / `100048 companyid not set`？**
+还没有 unionID 接口调用权限，插件会自动退回 `openid` 登录；到 QQ 互联申请权限后无需改代码。
 
 **日志排查**
 搜索 `[qq-login]`，插件会记录 token/openid/userinfo 请求失败的原因（含 QQ 的 `error`、`ret`）。

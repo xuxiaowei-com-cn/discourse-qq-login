@@ -94,8 +94,11 @@ class OmniAuth::Strategies::Qq < ::OmniAuth::Strategies::OAuth2
     raise CallbackError.new(:qq_connection_error, e.message)
   end
 
+  # 身份标识优先 unionid（需在 QQ 互联申请 unionID 接口调用权限，
+  # 否则 /oauth2.0/me 会返回 100048，插件会自动退回只用 openid）。
   uid do
-    raw_info["openid"]
+    raw = raw_info
+    raw["unionid"].presence || raw["openid"]
   end
 
   info do
@@ -111,14 +114,20 @@ class OmniAuth::Strategies::Qq < ::OmniAuth::Strategies::OAuth2
   end
 
   extra do
-    { "raw_info" => raw_info }
+    raw = raw_info
+    { "raw_info" => raw, "openid" => raw["openid"], "unionid" => raw["unionid"] }
   end
 
   def raw_info
     return @raw_info if defined?(@raw_info)
 
-    openid = fetch_openid
-    @raw_info = fetch_user_info(openid).merge("openid" => openid)
+    identity = fetch_identity
+    openid = identity["openid"]
+    @raw_info =
+      fetch_user_info(openid).merge(
+        "openid" => openid,
+        "unionid" => identity["unionid"],
+      )
   end
 
   def callback_url
@@ -127,22 +136,36 @@ class OmniAuth::Strategies::Qq < ::OmniAuth::Strategies::OAuth2
 
   private
 
-  def fetch_openid
-    response = http.get("/oauth2.0/me") do |req|
-      req.params["access_token"] = access_token.token
-      req.params["fmt"] = "json"
-    end
-    data = parse_json_or_jsonp(response.body)
+  # 返回 {"openid" => ..., "unionid" => ...}
+  def fetch_identity
+    data = request_identity(unionid: true)
 
-    if response.success? && data["openid"].present? && data["error"].blank?
-      data["openid"]
+    # 没有 unionID 权限时 QQ 会返回 100048，这时退回只取 openid
+    if data["openid"].blank? && data["error"].present?
+      log_warn(
+        "unionid unavailable, retrying without unionid: error=#{data["error"]} #{data["error_description"]}",
+      )
+      data = request_identity(unionid: false)
+    end
+
+    if data["openid"].present? && data["error"].blank?
+      { "openid" => data["openid"], "unionid" => data["unionid"].presence }
     else
       message =
         data["error_description"].presence || data["error"].presence ||
           "QQ openid request failed"
-      log_warn("openid failed: status=#{response.status} error=#{data["error"]} #{message}")
+      log_warn("openid failed: error=#{data["error"]} #{message}")
       raise CallbackError.new(:qq_openid_error, message)
     end
+  end
+
+  def request_identity(unionid:)
+    response = http.get("/oauth2.0/me") do |req|
+      req.params["access_token"] = access_token.token
+      req.params["fmt"] = "json"
+      req.params["unionid"] = "1" if unionid
+    end
+    parse_json_or_jsonp(response.body)
   rescue Faraday::Error => e
     log_warn("openid request error: #{e.class}: #{e.message}")
     raise CallbackError.new(:qq_connection_error, e.message)
