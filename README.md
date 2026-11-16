@@ -1,0 +1,125 @@
+# Discourse QQ 登录插件
+
+这个插件允许用户使用 QQ（QQ 互联）OAuth 2.0 扫码登录 Discourse。
+
+- 登录入口：`/auth/qq`
+- 回调地址：`https://你的论坛域名/auth/qq/callback`
+- 身份标识：`openid`（QQ 互联在同一应用内唯一）
+- 用户资料：昵称、头像；QQ 互联不返回邮箱
+
+## 安装
+
+```shell
+cd /var/www/discourse/plugins
+git clone https://cnb.cool/xuxiaowei.com.cn/discourse-qq-login.git
+```
+
+重启容器：
+
+```shell
+docker restart discourse-web-1
+```
+
+## QQ 互联配置
+
+### 1. 创建网站应用
+
+1. 登录 [QQ 互联](https://connect.qq.com/)；
+2. 创建**网站应用**，填写网站名称、简介、网站地址；
+3. 提交审核（未审核通过前只能使用部分能力）。
+
+### 2. 获取 APP ID / APP Key
+
+应用管理 → 应用详情 → 基本信息：
+
+- **APP ID**
+- **APP Key**（即 App Secret）
+
+### 3. 配置回调地址
+
+应用详情 → 基本信息 → 回调地址，填写：
+
+```text
+https://你的论坛域名/auth/qq/callback
+```
+
+回调地址必须在应用登记的主域名下，且和 Discourse 实际回调地址完全一致，否则会报 `redirect uri is illegal`。
+
+### 4. 权限
+
+扫码登录只需要 `get_user_info`（默认），用于获取昵称和头像，无需额外申请接口权限。
+
+## Discourse 设置
+
+后台 → 插件 → QQ 登录 → 设置（或 后台 → 设置 → 登录与认证）：
+
+| 设置 | 说明 |
+|---|---|
+| `qq_login_enabled` | 总开关 |
+| `qq_login_client_id` | QQ 互联应用 APP ID |
+| `qq_login_client_secret` | QQ 互联应用 APP Key |
+| `qq_login_scope` | 授权 scope，多个用逗号分隔，默认 `get_user_info` |
+| `qq_login_button_title` | 登录按钮文字，默认「QQ登录」 |
+
+- 总开关打开，并且 APP ID / APP Key 都已填写，登录按钮才会出现。
+
+## 登录流程
+
+```text
+点击「QQ登录」
+  → https://graph.qq.com/oauth2.0/authorize
+      ?response_type=code
+      &client_id=<APP ID>
+      &redirect_uri=.../auth/qq/callback
+      &scope=get_user_info
+      &state=...
+  → 回调 /auth/qq/callback?code=...
+  → GET https://graph.qq.com/oauth2.0/token?fmt=json
+      grant_type=authorization_code&client_id=...&client_secret=...&code=...&redirect_uri=...
+  → GET https://graph.qq.com/oauth2.0/me?fmt=json
+      access_token=...
+  → GET https://graph.qq.com/user/get_user_info?fmt=json
+      access_token=...&oauth_consumer_key=<APP ID>&openid=...
+  → 用 openid 建立/关联 Discourse 账号
+```
+
+与标准 OAuth 2.0 的差异，插件里都已处理：
+
+- token 接口是 **GET**，要带 `fmt=json` 才是 JSON，否则返回 query string（插件两种都能解析）；
+- `/oauth2.0/me` 默认返回 `callback( {...} );` 形式的 JSONP，插件会自动剥壳；
+- 用户信息必须额外传 `oauth_consumer_key`（APP ID）和 `openid`。
+
+## 账号与邮箱
+
+- 使用 `openid` 作为唯一标识。QQ 互联不返回邮箱，用户首次登录会进入注册页填写并验证邮箱。
+- 插件不把任何第三方资料当作已验证邮箱（`primary_email_verified?` 返回 `false`）。
+
+## 常见问题
+
+**登录按钮不显示？**
+确认总开关已打开，且 APP ID / APP Key 都已填写。
+
+**`redirect uri is illegal`？**
+回调地址与 QQ 互联后台登记的不一致，或不在登记的主域名下。
+
+**`code to access token error` / `error: 100019`？**
+code 已过期或被重复使用（code 只能用一次，10 分钟有效），重新发起登录即可。
+
+**`access token check failed` / `error: 100016`？**
+access_token 失效，重新登录。
+
+**没有昵称/头像？**
+检查 `qq_login_scope` 是否包含 `get_user_info`，以及应用是否已通过审核。
+
+**日志排查**
+搜索 `[qq-login]`，插件会记录 token/openid/userinfo 请求失败的原因（含 QQ 的 `error`、`ret`）。
+
+## 文档
+
+- [使用 Authorization Code 获取 Access Token](https://wiki.connect.qq.com/使用authorization_code获取access_token)
+- [get_user_info](https://wiki.connect.qq.com/get_user_info)
+- [概念和术语（openid / unionid）](https://wiki.connect.qq.com/概念和术语)
+
+## License
+
+[Apache License 2.0](LICENSE)

@@ -1,0 +1,12 @@
+zh_CN:
+  qq_login:
+    name: "QQ"
+  plugins:
+    discourse_qq_login:
+      name: "QQ 登录"
+  site_settings:
+    qq_login_enabled: "启用 QQ 登录"
+    qq_login_client_id: "QQ 互联应用的 APP ID"
+    qq_login_client_secret: "QQ 互联应用的 APP Key"
+    qq_login_scope: "授权 scope，多个用逗号分隔，默认 get_user_info"
+    qq_login_button_title: "QQ 登录按钮显示的文字"

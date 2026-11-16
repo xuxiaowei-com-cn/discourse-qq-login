@@ -1,0 +1,13 @@
+en:
+  js:
+    login:
+      qq:
+        name: "QQ"
+        title: "Log in with QQ"
+        sr_title: "Log in with QQ"
+        message: "Authenticate with QQ"
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          qq: "QQ Login"

@@ -1,0 +1,29 @@
+qq:
+  qq_login_enabled:
+    default: false
+    client: true
+    type: bool
+    area: "login"
+
+  qq_login_client_id:
+    default: ""
+    type: string
+    area: "login"
+
+  qq_login_client_secret:
+    default: ""
+    type: string
+    secret: true
+    area: "login"
+
+  # 最小权限：扫码登录只需要 get_user_info
+  qq_login_scope:
+    default: "get_user_info"
+    type: string
+    area: "login"
+
+  qq_login_button_title:
+    default: "QQ登录"
+    client: true
+    type: string
+    area: "login"

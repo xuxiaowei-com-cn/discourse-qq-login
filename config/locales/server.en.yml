@@ -1,0 +1,12 @@
+en:
+  qq_login:
+    name: "QQ"
+  plugins:
+    discourse_qq_login:
+      name: "QQ Login"
+  site_settings:
+    qq_login_enabled: "Enable QQ login"
+    qq_login_client_id: "APP ID of the QQ Connect app"
+    qq_login_client_secret: "APP Key of the QQ Connect app"
+    qq_login_scope: "OAuth scopes, comma separated; defaults to get_user_info"
+    qq_login_button_title: "Text shown on the QQ login button"

@@ -1,0 +1,13 @@
+zh_CN:
+  js:
+    login:
+      qq:
+        name: "QQ"
+        title: "使用 QQ 登录"
+        sr_title: "使用 QQ 登录"
+        message: "使用 QQ 进行身份验证"
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          qq: "QQ 登录"
