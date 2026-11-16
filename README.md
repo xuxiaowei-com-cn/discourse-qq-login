@@ -6,6 +6,7 @@
 - 回调地址：`https://你的论坛域名/auth/qq/callback`
 - 身份标识：优先 `unionid`（需申请 unionID 接口调用权限），没有时回退 `openid`
 - 用户资料：昵称、头像；QQ 互联不返回邮箱
+- 图标：QQ 互联官方物料 `03_qq_symbol.psd`，来源见 [视觉素材下载](https://wiki.connect.qq.com/%e8%a7%86%e8%a7%89%e7%b4%a0%e6%9d%90%e4%b8%8b%e8%bd%bd/)
 
 ## 安装
 
@@ -134,6 +135,7 @@ access_token 失效，重新登录。
 - [使用 Authorization Code 获取 Access Token](https://wiki.connect.qq.com/使用authorization_code获取access_token)
 - [get_user_info](https://wiki.connect.qq.com/get_user_info)
 - [概念和术语（openid / unionid）](https://wiki.connect.qq.com/概念和术语)
+- [视觉素材下载](https://wiki.connect.qq.com/%e8%a7%86%e8%a7%89%e7%b4%a0%e6%9d%90%e4%b8%8b%e8%bd%bd/)：插件图标（`03_qq_symbol.psd`）来源
 
 ## License
 
