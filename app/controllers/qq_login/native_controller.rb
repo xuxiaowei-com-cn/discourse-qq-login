@@ -21,7 +21,7 @@ module QqLogin
   # 返回 404。
   class NativeController < ::ApplicationController
     PLUGIN_NAME = "discourse-qq-login"
-    VERSION = "0.4.0"
+    VERSION = "0.4.1"
     PLATFORMS = %w[android harmony ios].freeze
     REGISTRATION_TICKET_TTL = 10.minutes
     MIN_USERNAME_LENGTH = 3

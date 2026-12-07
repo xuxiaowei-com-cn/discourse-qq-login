@@ -141,7 +141,7 @@ GET /qq-login/status?platform=android
 ```json
 {
   "plugin": "discourse-qq-login",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "enabled": true,
   "native": true,
   "web": true,
