@@ -14,4 +14,5 @@ zh_CN:
     qq_login_android_enabled: "启用安卓 APP 内 QQ 登录"
     qq_login_harmony_enabled: "启用鸿蒙 APP 内 QQ 登录"
     qq_login_ios_enabled: "启用 iOS APP 内 QQ 登录"
+    qq_login_registration_enabled: "允许未绑定 QQ 的用户在 App 内完成注册（需要 discourse-sms 的 App 注册手机号验证；QQ 不返回邮箱，注册后需点击邮件里的链接完成邮箱确认）"
     qq_login_button_title: "QQ 登录按钮显示的文字"

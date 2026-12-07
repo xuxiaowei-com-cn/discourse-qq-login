@@ -14,4 +14,5 @@ en:
     qq_login_android_enabled: "Enable in-app QQ login on Android"
     qq_login_harmony_enabled: "Enable in-app QQ login on HarmonyOS"
     qq_login_ios_enabled: "Enable in-app QQ login on iOS"
+    qq_login_registration_enabled: "Allow users without a linked QQ account to create a forum account inside the app (requires discourse-sms app registration phone verification; QQ provides no email, so the user must confirm the email link before signing in)"
     qq_login_button_title: "Text shown on the QQ login button"
