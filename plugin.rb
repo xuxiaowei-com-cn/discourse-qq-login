@@ -2,7 +2,7 @@
 
 # name: discourse-qq-login
 # about: 允许用户使用 QQ（QQ 互联）登录 Discourse：桌面端使用网站应用扫码登录，安卓 / 鸿蒙 / iOS App 内使用 QQ SDK 授权登录（可分别开关）。
-# version: 0.3.0
+# version: 0.4.0
 # authors: 徐晓伟<xuxiaowei@xuxiaowei.com.cn>
 # url: https://cnb.cool/xuxiaowei.com.cn/discourse-qq-login
 
@@ -32,6 +32,7 @@ after_initialize do
     get "/qq-login/status" => "qq_login/native#status"
     post "/qq-login/challenge" => "qq_login/native#challenge"
     post "/qq-login/user-api-key" => "qq_login/native#create"
+    post "/qq-login/register" => "qq_login/native#register"
   end
 
   begin

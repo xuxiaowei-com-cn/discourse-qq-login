@@ -54,6 +54,13 @@ qq:
     type: bool
     area: "login"
 
+  # 未绑定 QQ 的用户是否允许在 App 内完成注册。
+  # 需要 discourse-sms 开启 sms_require_phone_on_app_signup。
+  qq_login_registration_enabled:
+    default: false
+    type: bool
+    area: "login"
+
   qq_login_button_title:
     default: "QQ登录"
     client: true

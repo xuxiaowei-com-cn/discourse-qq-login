@@ -17,7 +17,7 @@
 
 - 身份标识：优先 `unionid`，没有 unionID 权限时回退 `openid`；
 - 用户资料：网页登录会取昵称、头像；QQ 互联不返回邮箱；
-- APP 内登录**只对已经绑定 QQ 的论坛用户生效**，不自动注册、不按邮箱关联。
+- APP 内登录默认**只对已经绑定 QQ 的论坛用户生效**；开启 `qq_login_registration_enabled` 后，未绑定用户可在 App 内注册（邮箱确认 + 手机号短信），不按邮箱自动关联。
 
 ## 一、网页扫码登录
 
@@ -82,23 +82,26 @@ https://你的论坛域名/auth/qq/callback
 
 ## 二、APP 内登录
 
-0.3.0 新增。App 不打开浏览器，而是用 QQ SDK 拉起授权。插件提供三个接口：
+0.3.0 新增 APP 内登录，0.4.0 新增未绑定注册。App 不打开浏览器，而是用 QQ SDK 拉起授权。插件提供四个接口：
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
 | `GET` | `/qq-login/status` | 查询插件状态与各平台是否可用 |
 | `POST` | `/qq-login/challenge` | 获取一次性 `nonce`（5 分钟有效） |
 | `POST` | `/qq-login/user-api-key` | 用 QQ 凭证换 User API Key |
+| `POST` | `/qq-login/register` | 未绑定且注册开启时，用 `registration_ticket` 建号并绑定 QQ |
 
 ### 前提：先在论坛绑定 QQ
 
-APP 内登录只认 `user_associated_accounts` 里 `provider_name = "qq"` 的关联，不会自动注册：
+APP 内登录默认只认 `user_associated_accounts` 里 `provider_name = "qq"` 的关联：
 
 1. 用户在论坛网页点「QQ登录」完成扫码登录，或登录后在「偏好设置 → 关联账号」绑定 QQ；
 2. 绑定关系写入 `provider_uid = unionid`（没有 unionID 权限时是网站应用的 openid）；
 3. App 内再调用上面的接口，插件按同一身份找到论坛用户并签发 API Key。
 
-未绑定时返回 `409 {"error":"qq_login.not_linked"}`，App 应引导用户先到网页完成登录 / 绑定。
+未绑定时返回 `409 {"error":"qq_login.not_linked"}`。插件开启 `qq_login_registration_enabled` 且
+discourse-sms 的 App 注册手机号验证可用时，响应会带 `registration_ticket` / `registration_fields`，
+App 转到注册页完成建号；否则引导用户先到网页完成登录 / 绑定。
 
 > **强烈建议申请 unionID 权限**：同一个 QQ 用户在网站应用、安卓应用、iOS 应用、鸿蒙应用里的
 > `openid` 各不相同，只有 `unionid` 相同。没有 unionID 权限时，网页绑定的身份是网站应用的
@@ -112,6 +115,7 @@ APP 内登录的安卓 / 鸿蒙 / iOS **共用一套** QQ 互联移动应用凭�
 |---|---|
 | `qq_login_app_client_id` | 移动应用 APP ID，三个平台共用 |
 | `qq_login_app_client_secret` | 移动应用 APP Key；鸿蒙必填，安卓 / iOS 传 `access_token` 时可不填 |
+| `qq_login_registration_enabled` | 未绑定用户是否允许在 App 内注册（默认关闭；需要 discourse-sms 的 `sms_require_phone_on_app_signup`） |
 
 三个开关只控制对应平台是否允许走 APP 内登录：
 
@@ -137,11 +141,12 @@ GET /qq-login/status?platform=android
 ```json
 {
   "plugin": "discourse-qq-login",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "enabled": true,
   "native": true,
   "web": true,
-  "bound_only": true,
+  "bound_only": false,
+  "registration": true,
   "app_id": "101234567",
   "platforms": {
     "android": { "enabled": true, "app_id": "101234567" },
@@ -156,6 +161,7 @@ GET /qq-login/status?platform=android
   鸿蒙还需要 APP Key）；
 - `app_id`：只有请求带 `?platform=...` 且该平台可用时才返回 APP 内登录 APP ID，
   否则为空字符串；**不会返回 APP Key**；
+- `registration`：未绑定用户是否可以在 App 内注册；`bound_only` 是它的取反；
 - `web`：网页扫码登录是否可用，供 App 在 `not_linked` 时决定是否引导用户去网页绑定。
 
 ### 3.2 获取 nonce
@@ -224,6 +230,14 @@ App 用自己的私钥解密（与 `padding` 对应），得到：
 | 401 | `qq_login.invalid_token` | `access_token` 无效、过期，或 token 不属于本平台应用 |
 | 502 | `qq_login.connection_error` | 请求 QQ 接口网络失败 |
 | 409 | `qq_login.token_replayed` | 同一个 `code` 已经使用过（`access_token` 可重复使用，不参与重放缓存） |
+| 404 | `qq_login.registration_disabled` | 注册开关未开，或 discourse-sms 的 App 注册手机号验证不可用 |
+| 422 | `qq_login.registration_expired` | `registration_ticket` 已过期 / 已使用 |
+| 422 | `qq_login.email_required` / `email_invalid` / `email_taken` | 注册邮箱缺失 / 无效 / 已被占用 |
+| 422 | `qq_login.username_required` / `username_taken` / `username_invalid` | 用户名缺失 / 被占用 / 不合法 |
+| 409 | `qq_login.already_linked` | 该 QQ 身份在注册过程中已绑定其他论坛账号 |
+| 422 | `qq_login.phone_invalid` / `phone_taken` / `sms_token_invalid` / `sms_unavailable` | 手机号或 discourse-sms 注册 token 校验失败 |
+| 422 | `qq_login.user_field_required` / `user_field_invalid` | 论坛注册 UserField（含条款确认）未填 / 不合法 |
+| 403 | `qq_login.invite_only` / `discourse_connect` | 论坛仅邀请注册 / 使用 Discourse Connect |
 | 409 | `qq_login.not_linked` | QQ 身份没有绑定论坛用户 |
 | 403 | `qq_login.suspended` | 论坛账号已停用 |
 | 403 | `qq_login.pending_approval` | 论坛账号未激活或待审核 |
