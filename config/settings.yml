@@ -22,6 +22,38 @@ qq:
     type: string
     area: "login"
 
+  # APP 内登录：安卓 / 鸿蒙 / iOS 共用一套 QQ 互联移动应用凭证，
+  # 下面的三个开关分别控制各平台是否允许走 APP 内登录。
+  # 网页扫码登录仍然使用上面的 qq_login_client_id / qq_login_client_secret，
+  # 与这里的移动应用凭证互不影响。
+  qq_login_app_client_id:
+    default: ""
+    type: string
+    area: "login"
+
+  # 鸿蒙 SDK 只返回 authCode，必须用 APP Key 在服务端换 access_token；
+  # 安卓 / iOS 直接返回 access_token 时可以不填。
+  qq_login_app_client_secret:
+    default: ""
+    type: string
+    secret: true
+    area: "login"
+
+  qq_login_android_enabled:
+    default: false
+    type: bool
+    area: "login"
+
+  qq_login_harmony_enabled:
+    default: false
+    type: bool
+    area: "login"
+
+  qq_login_ios_enabled:
+    default: false
+    type: bool
+    area: "login"
+
   qq_login_button_title:
     default: "QQ登录"
     client: true

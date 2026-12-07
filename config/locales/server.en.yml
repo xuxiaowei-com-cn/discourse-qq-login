@@ -5,8 +5,13 @@ en:
     discourse_qq_login:
       name: "QQ Login"
   site_settings:
-    qq_login_enabled: "Enable QQ login"
-    qq_login_client_id: "APP ID of the QQ Connect app"
-    qq_login_client_secret: "APP Key of the QQ Connect app"
+    qq_login_enabled: "Enable QQ login (master switch for QR code and in-app login)"
+    qq_login_client_id: "APP ID of the QQ Connect website app (QR code login)"
+    qq_login_client_secret: "APP Key of the QQ Connect website app (QR code login)"
     qq_login_scope: "OAuth scopes, comma separated; defaults to get_user_info"
+    qq_login_app_client_id: "APP ID of the QQ Connect mobile app used for in-app login (shared by Android / HarmonyOS / iOS)"
+    qq_login_app_client_secret: "APP Key of the QQ Connect mobile app used for in-app login (required for HarmonyOS; optional for Android / iOS when the app sends an access token)"
+    qq_login_android_enabled: "Enable in-app QQ login on Android"
+    qq_login_harmony_enabled: "Enable in-app QQ login on HarmonyOS"
+    qq_login_ios_enabled: "Enable in-app QQ login on iOS"
     qq_login_button_title: "Text shown on the QQ login button"

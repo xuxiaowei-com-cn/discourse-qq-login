@@ -33,5 +33,11 @@ module QqLogin
     def primary_email_verified?(auth_token)
       false
     end
+
+    # 允许已登录用户把 QQ 绑定到自己的论坛账号（「偏好设置 → 关联账号」或登录后访问
+    # /auth/qq）。APP 内登录只认这条关联，不会自动注册或按邮箱关联。
+    def can_connect_existing_user?
+      true
+    end
   end
 end

@@ -5,8 +5,13 @@ zh_CN:
     discourse_qq_login:
       name: "QQ 登录"
   site_settings:
-    qq_login_enabled: "启用 QQ 登录"
-    qq_login_client_id: "QQ 互联应用的 APP ID"
-    qq_login_client_secret: "QQ 互联应用的 APP Key"
+    qq_login_enabled: "启用 QQ 登录（扫码登录与 APP 内登录的总开关）"
+    qq_login_client_id: "QQ 互联网站应用的 APP ID（扫码登录）"
+    qq_login_client_secret: "QQ 互联网站应用的 APP Key（扫码登录）"
     qq_login_scope: "授权 scope，多个用逗号分隔，默认 get_user_info"
+    qq_login_app_client_id: "APP 内登录使用的 QQ 互联移动应用 APP ID（安卓 / 鸿蒙 / iOS 共用）"
+    qq_login_app_client_secret: "APP 内登录使用的 QQ 互联移动应用 APP Key（鸿蒙必填；安卓 / iOS 传 access_token 时可不填）"
+    qq_login_android_enabled: "启用安卓 APP 内 QQ 登录"
+    qq_login_harmony_enabled: "启用鸿蒙 APP 内 QQ 登录"
+    qq_login_ios_enabled: "启用 iOS APP 内 QQ 登录"
     qq_login_button_title: "QQ 登录按钮显示的文字"
