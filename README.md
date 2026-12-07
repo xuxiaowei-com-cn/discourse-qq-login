@@ -223,7 +223,7 @@ App 用自己的私钥解密（与 `padding` 对应），得到：
 | 401 | `qq_login.invalid_code` | QQ 拒绝该 `code`（过期、已使用、APP Key 不匹配等） |
 | 401 | `qq_login.invalid_token` | `access_token` 无效、过期，或 token 不属于本平台应用 |
 | 502 | `qq_login.connection_error` | 请求 QQ 接口网络失败 |
-| 409 | `qq_login.token_replayed` | 同一个 `access_token` / `code` 已经使用过 |
+| 409 | `qq_login.token_replayed` | 同一个 `code` 已经使用过（`access_token` 可重复使用，不参与重放缓存） |
 | 409 | `qq_login.not_linked` | QQ 身份没有绑定论坛用户 |
 | 403 | `qq_login.suspended` | 论坛账号已停用 |
 | 403 | `qq_login.pending_approval` | 论坛账号未激活或待审核 |
@@ -240,8 +240,9 @@ App 用自己的私钥解密（与 `padding` 对应），得到：
 - `access_token` 校验时必须通过 `/oauth2.0/me` 返回的 `client_id` 等于该平台配置的
   APP ID，防止拿其他 QQ 应用的 token 登录；
 - 每次 `create` 每个 IP 每 10 分钟最多 20 次；同一个 QQ 身份每 10 分钟最多 10 次；
-- `nonce` 无论成功失败都只消费一次；`access_token` / `code` 验证通过后按哈希做
-  10 分钟重放缓存；
+- `nonce` 无论成功失败都只消费一次；只有鸿蒙的 `code` 验证通过后按哈希做 10 分钟重放缓存，
+  Android / iOS 的 `access_token` 是可重复使用的 bearer token，不做重放拒绝
+  （否则同一 QQ 账号在手机 / 模拟器 / 重装后会互相顶掉）；
 - 开启了 2FA 的账号直接拒绝，避免绕过二次验证。
 
 ### 3.5 APP 内登录流程图

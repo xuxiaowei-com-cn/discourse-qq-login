@@ -24,7 +24,8 @@ module QqLogin
     VERSION = "0.3.0"
     PLATFORMS = %w[android harmony ios].freeze
 
-    # access_token / authCode 都只能成功登录一次；按哈希做 10 分钟重放缓存。
+    # authCode 是一次性授权码，按哈希做 10 分钟重放缓存；access_token 是可重复使用的
+    # bearer token（QQ SDK 会缓存并在重试 / 另一台设备上复用），不能按 token 拒绝。
     PROOF_TTL = 10.minutes
 
     class ProofError < StandardError
@@ -102,11 +103,15 @@ module QqLogin
       identity = api_for.identity(access_token)
       verify_identity!(identity, platform)
 
-      # token / code 验证通过后再标记重放：网络抖动时可以重试，成功登录过的凭证
-      # 在 10 分钟内不能再次换 key。
-      replay_key = proof_replay_cache_key(platform, proof)
-      return render_error("qq_login.token_replayed", 409) if Discourse.cache.read(replay_key)
-      Discourse.cache.write(replay_key, true, expires_in: PROOF_TTL)
+      # 只有鸿蒙的 authCode 是一次性凭证，验证通过后再标记重放：网络抖动时可以重试，
+      # 成功登录过的 code 在 10 分钟内不能再次换 key。
+      # Android / iOS 直接给 access_token：它是可重复使用的 bearer token，QQ SDK 会缓存并
+      # 在重试 / 同一账号的另一台设备上复用；按 token 拒绝会让手机和模拟器互相顶掉。
+      if proof.start_with?("code:")
+        replay_key = proof_replay_cache_key(platform, proof)
+        return render_error("qq_login.token_replayed", 409) if Discourse.cache.read(replay_key)
+        Discourse.cache.write(replay_key, true, expires_in: PROOF_TTL)
+      end
 
       uid = identity.unionid.presence || identity.openid
       return render_error("qq_login.rate_limited", 429) if subject_rate_limited?(uid)
